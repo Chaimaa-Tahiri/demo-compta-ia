@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Compta · NOVADENT</title>
+<style>
+:root{--bg:#f1f5f7;--card:#fff;--ink:#173044;--mut:#607987;--line:#dce5e9;--brand:#087e86;--brand2:#12384b;--soft:#e4f3f2;--warn:#b45309;--warnbg:#fef3c7;--red:#b42318;--redbg:#fee4e2;--ok:#067647;--okbg:#dcfae6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--brand2);color:#fff;padding:22px 5% 0}
+header small{color:#b9e4e6;letter-spacing:.08em;font-size:12px}
+h1{margin:4px 0 2px;font-size:28px}
+header p{margin:0 0 12px;color:#d6eef0}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav button{background:transparent;color:#b9d6dd;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+nav button.on{color:#fff;border-bottom-color:#5fd3b5;font-weight:700}
+nav .cnt{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:rgba(255,255,255,.15);font-size:11.5px;margin-left:6px}
+main{max-width:1240px;margin:auto;padding:20px 16px 40px}
+.tab{display:none}.tab.on{display:block}
+h2{font-size:17px;margin:0 0 12px}
+h3{font-size:12.5px;margin:14px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.disclaimer{background:var(--warnbg);color:#7a3f06;border:1px solid #f5d48a;border-radius:10px;padding:9px 14px;margin-bottom:16px;font-size:13.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:26px;margin-top:2px}
+.kpi small{color:var(--mut)}
+.flow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.step{flex:1;min-width:130px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:13px;color:var(--mut)}
+.step span{display:block;font-weight:700;color:var(--ink)}
+.step.on{border-color:var(--brand);background:var(--soft);color:var(--ink)}
+.step.done{border-color:#9fd3cf}
+.step.done span:after{content:" ✓";color:var(--brand)}
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+.inbox{list-style:none;margin:0;padding:0;max-height:640px;overflow:auto}
+.inbox li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:#fff}
+.inbox li:hover{border-color:#9fd3cf}
+.inbox li.sel{border-color:var(--brand);box-shadow:0 0 0 2px var(--soft)}
+.inbox .from{font-weight:700;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.inbox .from .badge{flex:none}
+.inbox .sub{font-size:12.5px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;margin-top:2px}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#eef2f6;color:#475467;white-space:nowrap}
+.b-ok{background:var(--okbg);color:var(--ok)}.b-warn{background:var(--warnbg);color:var(--warn)}.b-red{background:var(--redbg);color:var(--red)}.b-blue{background:var(--soft);color:var(--brand2)}
+button{font:inherit;background:var(--brand);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;margin:6px 6px 0 0}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.sec{background:#e5eff2;color:var(--ink)}
+button.danger{background:var(--red)}
+button.amber{background:#d97706}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.fact{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}
+.fact small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.fact b{font-size:14px}
+.fact.bad{border-color:#f3a99f;background:#fff6f5}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #edf2f4;font-size:13.5px}
+.checks .s{flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.checks .ok .s{background:var(--okbg);color:var(--ok)}
+.checks .ko .s{background:var(--redbg);color:var(--red)}
+.checks .wa .s{background:var(--warnbg);color:var(--warn)}
+.checks .pend .s{background:#eef2f6;color:#98a2b3}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #e1e9ed;font-size:13.5px}
+th{color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.alert{border-radius:8px;padding:10px 12px;margin-top:10px;font-size:13.5px}
+.alert.red{background:var(--redbg);color:var(--red)}
+.alert.amber{background:var(--warnbg);color:var(--warn)}
+.alert.green{background:var(--okbg);color:var(--ok)}
+.alert.blue{background:var(--soft);color:var(--brand2)}
+.empty{color:var(--mut);padding:40px 10px;text-align:center}
+.muted{color:var(--mut)}
+.small{font-size:12.5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.pdf{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fcfcfd;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.55;white-space:pre-wrap;position:relative}
+.pdf .scan{position:absolute;left:0;right:0;height:3px;background:rgba(15,157,118,.55);box-shadow:0 0 12px rgba(15,157,118,.7);top:0;animation:scan 1.1s linear}
+@keyframes scan{from{top:0}to{top:100%}}
+.hl{background:#c8f0e2;border-radius:3px}
+#status{font-weight:700;color:var(--brand);min-height:1.4em;margin-top:8px}
+textarea{width:100%;font:inherit;padding:11px;border:1px solid #c5d5db;border-radius:8px;min-height:170px;resize:vertical}
+label.in{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:8px 0;font-size:13.5px}
+label.in input{width:90px;font:inherit;padding:6px 8px;border:1px solid #c5d5db;border-radius:6px}
+.big{font-size:30px;font-weight:800;color:var(--brand)}
+ol.make{margin:0;padding-left:20px}ol.make li{margin:6px 0}
+tr.match td{background:#f3fbf7}
+tr.nomatch td{background:#fff9eb}
+footer{font-size:12px;color:var(--mut);margin-top:10px}
+.hubwrap{display:grid;grid-template-columns:minmax(0,1.3fr) 30px minmax(0,1fr) 30px minmax(0,1fr);gap:8px;align-items:center;margin:14px 0}
+@media(max-width:900px){.hubwrap{grid-template-columns:minmax(0,1fr)}.hubwrap .arrow{transform:rotate(90deg)}}
+.arrow{font-size:22px;color:var(--mut);text-align:center}
+.srcs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.srcbox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;font-size:13px;transition:all .3s}
+.srcbox b{display:block}
+.srcbox span{color:var(--mut);font-size:12px}
+.srcbox.on{border-color:var(--brand);background:var(--soft)}
+.srcbox.done{border-color:#9fd3cf}
+.srcbox.done b:after{content:" ✓";color:var(--brand)}
+.hubbox{border:2px dashed #b8ccd3;border-radius:12px;padding:12px;background:#fff;text-align:center;transition:all .3s}
+.hubbox b{display:block;font-size:15px}
+.hubbox span{color:var(--mut);font-size:12.5px}
+.hubbox.on{border-style:solid;border-color:var(--brand);background:var(--soft)}
+.bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13.5px}
+.bar .lbl{width:170px;flex:none}
+.bar .track{flex:1;background:#eef3f5;border-radius:5px;height:14px;overflow:hidden}
+.bar i{display:block;height:14px;background:var(--brand);border-radius:5px;transition:width .6s}
+.bar .v{width:96px;text-align:right;font-variant-numeric:tabular-nums}
+.chip{font-size:12.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;margin:0}
+.chip.on{background:var(--brand2);color:#fff;border-color:var(--brand2)}
+</style>
+</head>
+<body>
+<header>
+<small>PROJET PERSONNEL · CHAIMAA TAHIRI</small>
+<h1>Smart Compta · NOVADENT</h1>
+<p>Démonstrateur : automatiser les tâches répétitives de la comptabilité, avec validation humaine</p>
+<nav id="nav">
+ <button class="on" data-t="hub">🔗 Centralisation des données</button>
+ <button data-t="fac">🧾 Factures fournisseurs<span class="cnt" id="cFac"></span></button>
+ <button data-t="bank">🏦 Rapprochement bancaire<span class="cnt" id="cBank"></span></button>
+ <button data-t="rel">⏰ Relances clients<span class="cnt" id="cRel"></span></button>
+ <button data-t="dash">📊 Tableau de bord &amp; gains</button>
+</nav>
+</header>
+
+<main>
+<div class="disclaimer"><b>Démonstration.</b> Fournisseurs, clients, montants et IBAN sont <b>fictifs</b>. Aucune donnée réelle de NOVADENT n'est utilisée. Rien n'est envoyé ni payé sans validation humaine.</div>
+
+<!-- CENTRALISATION -->
+<section class="tab on" id="t-hub">
+ <div class="card">
+  <h2>Toutes les données comptables au même endroit</h2>
+  <p class="muted" style="margin-top:-6px">Aujourd'hui, les chiffres sont dispersés : boutique en ligne, marketplaces, pharmacies et distributeurs, banque, factures fournisseurs, notes de frais. L'automatisation les récupère, les nettoie et les réunit dans <b>une seule base</b>, avec <b>un seul tableau de bord</b>.</p>
+  <div class="hubwrap">
+   <div class="srcs" id="hubSrcs"></div>
+   <div class="arrow">→</div>
+   <div class="hubcol"><div class="hubbox" id="hubClean"><b>Nettoyage</b><span>dates, HT/TTC, noms des tiers, codes produits, doublons</span></div></div>
+   <div class="arrow">→</div>
+   <div class="hubcol"><div class="hubbox" id="hubBase"><b>Base unique</b><span>Google Sheets, BigQuery ou ERP selon vos outils</span></div><div class="hubbox" id="hubOut" style="margin-top:8px"><b>Sorties</b><span>tableau de bord Power BI ou Looker Studio, export vers le logiciel comptable</span></div></div>
+  </div>
+  <button id="syncBtn">⚡ Synchroniser les sources</button> <button class="sec" id="syncReset">Réinitialiser</button>
+  <div id="syncStatus" style="font-weight:700;color:var(--brand);min-height:1.4em;margin-top:8px"></div>
+ </div>
+
+ <div id="hubResult" style="display:none">
+  <div class="kpis" id="hubKpis"></div>
+  <div class="two">
+   <div class="card"><h2>Chiffre d'affaires HT du mois par canal</h2><div id="caCanal"></div></div>
+   <div class="card"><h2>Chiffre d'affaires HT par gamme</h2><div id="caGamme"></div></div>
+  </div>
+  <div class="two">
+   <div class="card">
+    <h2>Rapport de qualité des données</h2>
+    <ul class="checks" id="quality"></ul>
+   </div>
+   <div class="card">
+    <h2>Un client = une seule fiche</h2>
+    <p class="muted small" style="margin-top:-6px">Le même client apparaît sous plusieurs noms selon la source. La centralisation crée un référentiel unique.</p>
+    <table><tr><th>Nom dans la source</th><th>Source</th><th>Fiche unique</th></tr>
+     <tr><td>PHARMACIE DU CENTRE SARL</td><td>Banque</td><td rowspan="3" style="vertical-align:middle"><span class="badge b-ok">CLI-0042 · Pharmacie du Centre</span></td></tr>
+     <tr><td>Pharma. du Centre</td><td>Distributeurs</td></tr>
+     <tr><td>pharmacie du centre (lyon)</td><td>Boutique en ligne</td></tr>
+    </table>
+   </div>
+  </div>
+  <div class="card">
+   <h2>Vue unifiée des opérations</h2>
+   <div class="filters" id="hubFilters" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
+   <div style="overflow-x:auto"><table id="hubTable"></table></div>
+   <p class="muted small">Même format pour toutes les sources : date au format français, montants HT, TVA et TTC séparés, tiers et compte comptable harmonisés.</p>
+  </div>
+ </div>
+</section>
+
+<!-- FACTURES -->
+<section class="tab" id="t-fac">
+ <div class="kpis">
+  <div class="kpi"><small>Factures reçues</small><b id="kRec">0</b></div>
+  <div class="kpi"><small>Validées, prêtes pour la compta</small><b id="kVal">0</b></div>
+  <div class="kpi"><small>Anomalies bloquées</small><b id="kAno">0</b></div>
+  <div class="kpi"><small>Montant à payer (validé)</small><b id="kPay">0 €</b></div>
+ </div>
+ <div class="flow" id="flow">
+  <div class="step" data-s="1"><span>1 · Réception</span>Boîte factures@</div>
+  <div class="step" data-s="2"><span>2 · Lecture</span>Extraction des données</div>
+  <div class="step" data-s="3"><span>3 · Contrôles</span>TVA, doublon, commande, IBAN</div>
+  <div class="step" data-s="4"><span>4 · Imputation</span>Compte comptable proposé</div>
+  <div class="step" data-s="5"><span>5 · Validation</span>Par la comptabilité</div>
+  <div class="step" data-s="6"><span>6 · Export</span>Vers le logiciel comptable</div>
+ </div>
+ <div class="layout">
+  <div class="card">
+   <h2>Boîte de réception des factures</h2>
+   <ul class="inbox" id="inbox"></ul>
+   <button id="allBtn">⚡ Analyser toutes les factures</button>
+  </div>
+  <div class="card" id="facDetail"><h2>Analyse de la facture</h2><div class="empty">Sélectionne une facture à gauche pour lancer l'analyse automatique.</div></div>
+ </div>
+</section>
+
+<!-- BANQUE -->
+<section class="tab" id="t-bank">
+ <div class="card">
+  <h2>Relevé bancaire du mois · rapprochement automatique</h2>
+  <p class="muted" style="margin-top:-6px">Chaque ligne de banque est associée à la facture correspondante (montant, référence, tiers). Les lignes sans correspondance sont signalées à la comptabilité.</p>
+  <button id="bankBtn">⚡ Rapprocher automatiquement</button> <button class="sec" id="bankReset">Réinitialiser</button>
+  <div style="overflow-x:auto;margin-top:12px"><table id="bankTable"></table></div>
+  <div id="bankSummary"></div>
+ </div>
+</section>
+
+<!-- RELANCES -->
+<section class="tab" id="t-rel">
+ <div class="layout">
+  <div class="card">
+   <h2>Factures clients échues</h2>
+   <ul class="inbox" id="relList"></ul>
+  </div>
+  <div class="card" id="relDetail"><h2>Relance proposée</h2><div class="empty">Sélectionne un client pour voir la relance préparée automatiquement.</div></div>
+ </div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="tab" id="t-dash">
+ <div class="kpis" id="dashKpis"></div>
+ <div class="two">
+  <div class="card">
+   <h2>Temps gagné (hypothèses réglables)</h2>
+   <label class="in">Factures fournisseurs par mois <input type="number" id="hNb" value="150" min="0"></label>
+   <label class="in">Minutes par facture, à la main <input type="number" id="hMan" value="8" min="0"></label>
+   <label class="in">Minutes par facture, avec l'automatisation <input type="number" id="hAuto" value="2" min="0"></label>
+   <label class="in">Relances clients par mois <input type="number" id="hRel" value="30" min="0"></label>
+   <label class="in">Minutes gagnées par relance <input type="number" id="hRelMin" value="10" min="0"></label>
+   <div style="margin-top:12px">Temps gagné estimé : <div class="big" id="gain">–</div><div class="muted small" id="gainSub"></div></div>
+   <p class="muted small">Les vraies valeurs se mesurent pendant l'audit, en chronométrant le traitement actuel avec l'équipe.</p>
+  </div>
+  <div class="card">
+   <h2>Comment ce serait construit (Make ou n8n)</h2>
+   <ol class="make">
+    <li><b>Déclencheur</b> : une facture arrive dans la boîte factures@ (Gmail ou Outlook).</li>
+    <li><b>Lecture</b> : un module d'extraction (OCR et IA) lit fournisseur, numéro, dates, HT, TVA, TTC et IBAN.</li>
+    <li><b>Contrôles</b> : comparaison avec le référentiel fournisseurs et les bons de commande (Google Sheets ou ERP).</li>
+    <li><b>Imputation</b> : compte de charge proposé selon le fournisseur et l'historique.</li>
+    <li><b>Validation</b> : notification au comptable (email, Teams ou Slack) avec les boutons Valider ou Bloquer.</li>
+    <li><b>Export</b> : envoi au logiciel comptable (Pennylane, Sage, Cegid…) et classement du PDF.</li>
+   </ol>
+   <h3>Garde-fous</h3>
+   <ul class="checks">
+    <li class="ok"><span class="s">✓</span><div><b>Aucun paiement automatique</b> : l'outil prépare, l'humain décide</div></li>
+    <li class="ok"><span class="s">✓</span><div>Double validation au-delà d'un seuil (ici 10 000 € TTC)</div></li>
+    <li class="ok"><span class="s">✓</span><div>Changement d'IBAN : blocage et contre-appel du fournisseur au numéro habituel</div></li>
+    <li class="ok"><span class="s">✓</span><div>Données financières : accès limités, outils validés, n8n auto-hébergeable</div></li>
+    <li class="ok"><span class="s">✓</span><div>Chaque action est tracée (qui a validé, quand)</div></li>
+   </ul>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Export comptable (écritures validées)</h2>
+  <div style="overflow-x:auto"><table id="exportTable"></table></div>
+  <button class="sec" id="csvBtn">Télécharger l'export CSV</button>
+ </div>
+</section>
+
+<footer>Smart Compta · démonstrateur conçu et réalisé par Chaimaa Tahiri. NOVADENT est une marque fictive. Données fictives.</footer>
+</main>
+
+<script>
+const eur=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const today=new Date();today.setHours(0,0,0,0);
+const dPlus=k=>{const d=new Date(today);d.setDate(d.getDate()+k);return d};
+const fd=d=>d.toLocaleDateString('fr-FR');
+
+/* Référentiel fournisseurs (fictif) */
+const SUP={
+ duval:{name:"Emballages Duval",iban:"FR76 3000 4000 1200 0001 2345 678",compte:"6026",lib:"Achats d'emballages"},
+ tro:{name:"Transports Rapides Ouest",iban:"FR76 1027 8060 0000 0204 5501 112",compte:"6242",lib:"Transports sur ventes"},
+ lumen:{name:"Studio Graphique Lumen",iban:"FR76 1820 6000 4512 3456 7890 144",compte:"6226",lib:"Honoraires"},
+ sonic:{name:"Sonicraft Manufacturing",iban:"FR76 3000 3021 9800 0500 0123 456",compte:"607",lib:"Achats de marchandises"},
+ lemoine:{name:"Imprimerie Lemoine",iban:"FR76 1310 6005 0030 0123 4567 890",compte:"6236",lib:"Catalogues et imprimés"},
+ tel:{name:"Télécom Pro",iban:"FR76 3000 2005 5000 0015 7845 Z02",compte:"626",lib:"Frais postaux et télécom"},
+ nord:{name:"Logistique Entrepôt Nord",iban:"FR76 1450 5000 0108 0012 3456 789",compte:"611",lib:"Sous-traitance générale (logistique)"}
+};
+const PO={"BC-1042":{sup:"duval",ht:2480},"BC-1047":{sup:"sonic",ht:18400},"BC-1051":{sup:"tro",ht:845.5},"BC-1053":{sup:"lemoine",ht:640},"BC-1055":{sup:"nord",ht:3150},"BC-1049":{sup:"lumen",ht:1200}};
+
+/* Factures reçues (fictives) */
+const INV=[
+ {id:1,sup:"duval",num:"F-2611",date:-6,ech:24,ht:2480,tva:496,ttc:2976,po:"BC-1042",obj:"Étuis carton NOVA KIDS ×4 000",iban:null},
+ {id:2,sup:"tro",num:"TRO-88412",date:-5,ech:25,ht:845.5,tva:169.1,ttc:1014.6,po:"BC-1051",obj:"Livraisons pharmacies, semaine 46",iban:null},
+ {id:3,sup:"sonic",num:"SM-2026-0193",date:-4,ech:41,ht:18400,tva:3680,ttc:22080,po:"BC-1047",obj:"Brosses NOVA SONIC ×2 300",iban:null},
+ {id:4,sup:"lemoine",num:"IL-5520",date:-4,ech:26,ht:640,tva:128,ttc:770,po:"BC-1053",obj:"Notices d'utilisation ×10 000",iban:null},
+ {id:5,sup:"nord",num:"LEN-1107",date:-3,ech:27,ht:3150,tva:630,ttc:3780,po:"BC-1055",obj:"Stockage et préparation, octobre",iban:"FR76 4061 8803 9900 0412 7788 301"},
+ {id:6,sup:"duval",num:"F-2611",date:-2,ech:28,ht:2480,tva:496,ttc:2976,po:"BC-1042",obj:"Étuis carton NOVA KIDS ×4 000",iban:null,dup:true},
+ {id:7,sup:"tel",num:"TP-11-2026",date:-2,ech:13,ht:89.9,tva:17.98,ttc:107.88,po:null,obj:"Abonnement lignes et internet, novembre",iban:null,abo:true},
+ {id:8,sup:"lumen",num:"SGL-0342",date:-1,ech:29,ht:1200,tva:240,ttc:1440,po:"BC-1049",obj:"Visuels campagne NOVA BABY",iban:null}
+];
+INV.forEach(f=>{f.state='new';f.checks=null});
+const SEUIL=10000;
+
+function analyse(f){
+ const s=SUP[f.sup], c=[];
+ const tvaCalc=Math.round(f.ht*0.2*100)/100;
+ c.push(Math.abs(tvaCalc-f.tva)<0.01?{k:'ok',t:'TVA cohérente',d:`20 % de ${eur(f.ht)} = ${eur(tvaCalc)}`}:{k:'ko',t:'TVA incohérente',d:`Attendu ${eur(tvaCalc)}, facturé ${eur(f.tva)}`});
+ const tot=Math.round((f.ht+f.tva)*100)/100;
+ c.push(Math.abs(tot-f.ttc)<0.01?{k:'ok',t:'Total TTC cohérent',d:`${eur(f.ht)} + ${eur(f.tva)} = ${eur(f.ttc)}`}:{k:'ko',t:'Total TTC incohérent',d:`HT + TVA = ${eur(tot)}, mais la facture indique ${eur(f.ttc)} (écart ${eur(f.ttc-tot)})`});
+ const dup=INV.find(o=>o.id<f.id&&o.sup===f.sup&&o.num===f.num);
+ c.push(dup?{k:'ko',t:'Doublon détecté',d:`Même fournisseur et même numéro que la facture reçue le ${fd(dPlus(dup.date))}`}:{k:'ok',t:'Pas de doublon',d:'Numéro jamais reçu pour ce fournisseur'});
+ if(f.abo)c.push({k:'ok',t:'Abonnement récurrent',d:'Pas de bon de commande requis ; montant identique au mois précédent'});
+ else{const p=PO[f.po];c.push(p&&p.sup===f.sup&&Math.abs(p.ht-f.ht)<0.01?{k:'ok',t:'Conforme au bon de commande',d:`${f.po} : ${eur(p.ht)} HT`}:{k:'ko',t:'Écart avec le bon de commande',d:f.po||'Aucun bon de commande'})}
+ c.push(f.iban&&f.iban!==s.iban?{k:'ko',t:'IBAN différent du référentiel',d:`Reçu : ${f.iban}. Connu : ${s.iban}. Risque de fraude au faux fournisseur : contre-appel obligatoire au numéro habituel.`}:{k:'ok',t:'IBAN conforme au référentiel',d:s.iban});
+ c.push(f.ttc>SEUIL?{k:'wa',t:'Montant au-dessus du seuil',d:`Plus de ${eur(SEUIL)} TTC : double validation (comptabilité + Direction)`}:{k:'ok',t:'Montant sous le seuil',d:`Validation simple (seuil ${eur(SEUIL)} TTC)`});
+ return c;
+}
+function verdict(f){const c=f.checks;if(!c)return null;if(c.some(x=>x.k==='ko'))return'ko';if(c.some(x=>x.k==='wa'))return'wa';return'ok'}
+const STATE={new:['Nouvelle','badge'],ok:['Prête à valider','badge b-blue'],ko:['Anomalie','badge b-red'],wa:['Double validation','badge b-warn'],valid:['Validée','badge b-ok'],hold:['En attente','badge b-warn'],rej:['Rejetée','badge b-red']};
+
+let selF=null;
+function renderInbox(){
+ document.getElementById('inbox').innerHTML=INV.map(f=>{const s=SUP[f.sup],st=STATE[f.state];
+  return `<li class="${selF===f.id?'sel':''}" data-id="${f.id}"><div class="from"><span>${s.name}</span><span class="${st[1]}">${st[0]}</span></div>
+  <div class="sub"><span>${f.num} · ${f.obj.slice(0,28)}${f.obj.length>28?'…':''}</span><b>${eur(f.ttc)}</b></div></li>`}).join('');
+ document.querySelectorAll('#inbox li').forEach(li=>li.onclick=()=>openInv(+li.dataset.id));
+ updateKpis();
+}
+function setFlow(n){document.querySelectorAll('#flow .step').forEach(s=>{const k=+s.dataset.s;s.classList.toggle('on',k===n);s.classList.toggle('done',k<n)})}
+function pdfText(f){const s=SUP[f.sup];return `${s.name.toUpperCase()}
+FACTURE N° <span class="hl">${f.num}</span>          Date : <span class="hl">${fd(dPlus(f.date))}</span>
+Client : NOVADENT · Lyon
+Votre commande : <span class="hl">${f.po||'—'}</span>
+
+${f.obj}
+Total HT ...................... <span class="hl">${eur(f.ht)}</span>
+TVA 20 % ...................... <span class="hl">${eur(f.tva)}</span>
+TOTAL TTC ..................... <span class="hl">${eur(f.ttc)}</span>
+
+Échéance : <span class="hl">${fd(dPlus(f.ech))}</span>
+IBAN : <span class="hl">${f.iban||s.iban}</span>`}
+function entries(f){const s=SUP[f.sup];return[
+ {c:s.compte,l:`${s.lib} · ${s.name}`,d:f.ht,cr:0},
+ {c:'44566',l:'TVA déductible sur biens et services',d:f.tva,cr:0},
+ {c:'401',l:`Fournisseur ${s.name}`,d:0,cr:f.ttc}]}
+
+function openInv(id,instant){
+ selF=id;const f=INV.find(x=>x.id===id);renderInbox();
+ const box=document.getElementById('facDetail');
+ if(!f.checks){
+  if(instant){f.checks=analyse(f);f.state=verdict(f);renderInbox();return renderDetail(f)}
+  box.innerHTML=`<h2>Analyse de la facture</h2><div class="pdf"><div class="scan"></div>${pdfText(f)}</div><div id="status">Lecture du PDF…</div>`;
+  setFlow(2);
+  setTimeout(()=>{setFlow(3);document.getElementById('status').textContent='Contrôles en cours…';
+   setTimeout(()=>{setFlow(4);f.checks=analyse(f);f.state=verdict(f);renderInbox();renderDetail(f)},700)},1100);
+ }else renderDetail(f);
+}
+function renderDetail(f){
+ const s=SUP[f.sup],v=verdict(f),box=document.getElementById('facDetail');
+ const done=['valid','rej','hold'].includes(f.state);
+ setFlow(done?(f.state==='valid'?7:5):5);
+ const ent=entries(f);
+ let alert='';
+ if(v==='ko'){const ko=f.checks.filter(x=>x.k==='ko').map(x=>x.t).join(', ');alert=`<div class="alert red"><b>Facture bloquée :</b> ${ko}. Elle ne peut pas être validée en l'état.</div>`}
+ else if(v==='wa')alert=`<div class="alert amber"><b>Double validation requise :</b> la comptabilité valide, puis la Direction confirme.</div>`;
+ else alert=`<div class="alert green"><b>Tous les contrôles sont au vert.</b> Il reste au comptable à vérifier et valider en un clic.</div>`;
+ const act=done?`<div class="alert ${f.state==='valid'?'green':f.state==='rej'?'red':'amber'}"><b>${STATE[f.state][0]}</b>${f.note?' · '+f.note:''}</div><button class="sec" id="undo">Annuler la décision</button>`:
+  (v==='ko'?`<button class="danger" id="rej">Rejeter et prévenir le fournisseur</button><button class="amber" id="hold">Mettre en attente</button>`:
+   v==='wa'?`<button id="val">Valider (comptabilité + Direction)</button><button class="amber" id="hold">Mettre en attente</button>`:
+   `<button id="val">✓ Valider l'écriture</button><button class="amber" id="hold">Mettre en attente</button>`);
+ box.innerHTML=`<h2>${s.name} · ${f.num}</h2>
+  <h3>Données extraites automatiquement</h3>
+  <div class="facts">
+   <div class="fact"><small>Date</small><b>${fd(dPlus(f.date))}</b></div>
+   <div class="fact"><small>Échéance</small><b>${fd(dPlus(f.ech))}</b></div>
+   <div class="fact"><small>Commande</small><b>${f.po||'Abonnement'}</b></div>
+   <div class="fact"><small>Total HT</small><b>${eur(f.ht)}</b></div>
+   <div class="fact"><small>TVA</small><b>${eur(f.tva)}</b></div>
+   <div class="fact ${f.checks.some(x=>x.t.startsWith('Total')&&x.k==='ko')?'bad':''}"><small>Total TTC</small><b>${eur(f.ttc)}</b></div>
+  </div>
+  <h3>Contrôles automatiques</h3>
+  <ul class="checks">${f.checks.map(x=>`<li class="${x.k}"><span class="s">${x.k==='ok'?'✓':x.k==='wa'?'!':'✕'}</span><div><b>${x.t}</b><div class="muted small">${x.d}</div></div></li>`).join('')}</ul>
+  ${alert}
+  <h3>Écriture comptable proposée</h3>
+  <table><tr><th>Compte</th><th>Libellé</th><th class="n">Débit</th><th class="n">Crédit</th></tr>
+  ${ent.map(e=>`<tr><td><b>${e.c}</b></td><td>${e.l}</td><td class="n">${e.d?eur(e.d):''}</td><td class="n">${e.cr?eur(e.cr):''}</td></tr>`).join('')}</table>
+  <p class="muted small">Compte proposé d'après le référentiel fournisseur et l'historique ; modifiable par le comptable.</p>
+  ${act}`;
+ const on=(id,fn)=>{const b=document.getElementById(id);if(b)b.onclick=fn};
+ on('val',()=>{f.state='valid';f.note=v==='wa'?'double validation enregistrée':'prête pour l\'export comptable';renderInbox();renderDetail(f);renderExport()});
+ on('hold',()=>{f.state='hold';f.note='en attente d\'information';renderInbox();renderDetail(f)});
+ on('rej',()=>{f.state='rej';f.note='email au fournisseur préparé, envoi après relecture';renderInbox();renderDetail(f)});
+ on('undo',()=>{f.state=verdict(f);f.note='';renderInbox();renderDetail(f);renderExport()});
+}
+document.getElementById('allBtn').onclick=()=>{INV.forEach(f=>{if(!f.checks){f.checks=analyse(f);f.state=verdict(f)}});renderInbox();
+ const first=INV.find(f=>f.state==='ko');if(first){selF=first.id;renderInbox();renderDetail(first)}};
+
+function updateKpis(){
+ const an=INV.filter(f=>f.checks);
+ document.getElementById('kRec').textContent=INV.length;
+ document.getElementById('kVal').textContent=INV.filter(f=>f.state==='valid').length;
+ document.getElementById('kAno').textContent=an.filter(f=>verdict(f)==='ko').length;
+ document.getElementById('kPay').textContent=eur(INV.filter(f=>f.state==='valid').reduce((a,f)=>a+f.ttc,0));
+ document.getElementById('cFac').textContent=INV.filter(f=>!['valid','rej'].includes(f.state)).length;
+ renderDash();
+}
+
+/* BANQUE */
+const BANK=[
+ {d:-20,lib:"PRLV SEPA TELECOM PRO REF TP-10-2026",m:-107.88,match:{t:"Facture TP-10-2026 · Télécom Pro (octobre)",c:"401"},conf:99},
+ {d:-18,lib:"VIR RECU PHARMACIE DU CENTRE FC-24187",m:1260.00,match:{t:"Facture client FC-24187 · Pharmacie du Centre",c:"411"},conf:99},
+ {d:-15,lib:"VIR EMIS EMBALLAGES DUVAL F-2589",m:-1834.80,match:{t:"Facture F-2589 · Emballages Duval",c:"401"},conf:98},
+ {d:-13,lib:"VIR RECU PARAPHARMA LYON",m:2340.00,match:{t:"Facture client FC-24192 · Parapharma Lyon (montant exact, référence absente)",c:"411"},conf:86},
+ {d:-11,lib:"VIR RECU MARKETPLACE A REVERSEMENT 10/2026",m:8215.42,match:{t:"Reversement marketplace octobre · relevé de ventes",c:"411"},conf:95},
+ {d:-9,lib:"FRAIS TENUE DE COMPTE",m:-24.00,match:null,sug:"Frais bancaires : compte 627 proposé, à confirmer"},
+ {d:-7,lib:"VIR EMIS TRANSPORTS RAPIDES OUEST",m:-990.40,match:{t:"Facture TRO-88377 · Transports Rapides Ouest",c:"401"},conf:97},
+ {d:-4,lib:"VIR RECU M. DUPONT",m:59.90,match:null,sug:"Aucune facture correspondante : achat client particulier ? Remboursement ? À identifier"}
+];
+let bankDone=false;
+function renderBank(){
+ const t=document.getElementById('bankTable');
+ t.innerHTML=`<tr><th>Date</th><th>Libellé bancaire</th><th class="n">Montant</th><th>Correspondance</th><th>Statut</th></tr>`+BANK.map(b=>{
+  const st=!bankDone?'<span class="badge">À traiter</span>':b.match?(b.conf>=95?`<span class="badge b-ok">Rapproché · ${b.conf} %</span>`:`<span class="badge b-warn">À confirmer · ${b.conf} %</span>`):'<span class="badge b-red">Non rapproché</span>';
+  const m=!bankDone?'<span class="muted">—</span>':b.match?`${b.match.t} <span class="muted small">(${b.match.c})</span>`:`<span style="color:var(--warn)">${b.sug}</span>`;
+  return `<tr class="${bankDone?(b.match?'match':'nomatch'):''}"><td>${fd(dPlus(b.d))}</td><td style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px">${b.lib}</td><td class="n" style="color:${b.m<0?'var(--red)':'var(--ok)'}">${eur(b.m)}</td><td>${m}</td><td>${st}</td></tr>`}).join('');
+ const auto=BANK.filter(b=>b.match&&b.conf>=95).length, conf=BANK.filter(b=>b.match&&b.conf<95).length, no=BANK.filter(b=>!b.match).length;
+ document.getElementById('bankSummary').innerHTML=bankDone?`<div class="alert green"><b>${auto} lignes sur ${BANK.length} rapprochées automatiquement.</b> ${conf} à confirmer d'un clic, ${no} à traiter par la comptabilité. Au lieu de pointer ${BANK.length} lignes une par une, le comptable n'en regarde plus que ${conf+no}.</div>`:'';
+ document.getElementById('cBank').textContent=bankDone?conf+no:BANK.length;
+}
+document.getElementById('bankBtn').onclick=()=>{bankDone=true;renderBank();renderDash()};
+document.getElementById('bankReset').onclick=()=>{bankDone=false;renderBank();renderDash()};
+
+/* RELANCES */
+const CLI=[
+ {id:1,name:"Pharmacie du Parc",ct:"Mme Martin",fac:"FC-24155",m:486.00,late:9,hist:"Bon payeur, premier retard"},
+ {id:2,name:"Distrib Santé Ouest",ct:"Service comptabilité",fac:"FC-24131",m:5940.00,late:24,hist:"Relance niveau 1 envoyée il y a 14 jours, sans réponse"},
+ {id:3,name:"Parapharmacie des Lilas",ct:"M. Bernard",fac:"FC-24102",m:1320.00,late:47,hist:"Deux relances sans réponse"},
+ {id:4,name:"Cabinet dentaire Rivière",ct:"Dr Rivière",fac:"FC-24171",m:212.40,late:4,hist:"Client récent"},
+ {id:5,name:"Boutique Bien-Être Nantes",ct:"Mme Leroy",fac:"FC-24160",m:798.00,late:16,hist:"A signalé un colis abîmé (ticket SAV ouvert)"}
+];
+CLI.forEach(c=>c.state='todo');
+function level(c){return c.late>40?3:c.late>20?2:1}
+function draft(c){
+ const L=level(c),due=fd(dPlus(-c.late));
+ if(c.id===5)return null;
+ if(L===1)return `Objet : Facture ${c.fac} · petit rappel\n\nBonjour ${c.ct},\n\nSauf erreur de notre part, la facture ${c.fac} d'un montant de ${eur(c.m)}, échue le ${due}, n'a pas encore été réglée.\n\nS'il s'agit d'un oubli, nous vous remercions de bien vouloir procéder au règlement. Si le paiement a déjà été effectué, merci de ne pas tenir compte de ce message.\n\nBien cordialement,\nService comptabilité NOVADENT`;
+ if(L===2)return `Objet : Deuxième rappel · facture ${c.fac}\n\nBonjour,\n\nMalgré notre précédent rappel, la facture ${c.fac} de ${eur(c.m)}, échue depuis le ${due} (${c.late} jours), reste impayée.\n\nPourriez-vous nous indiquer la date de règlement prévue ? Nous restons disponibles si un point bloque de votre côté.\n\nBien cordialement,\nService comptabilité NOVADENT`;
+ return `Objet : Facture ${c.fac} · demande de règlement\n\nBonjour ${c.ct},\n\nLa facture ${c.fac} de ${eur(c.m)} est échue depuis ${c.late} jours, malgré deux relances.\n\nNous vous remercions de procéder au règlement sous 8 jours. À défaut, nous serons contraints d'appliquer les pénalités de retard et l'indemnité forfaitaire de 40 € prévues par la loi.\n\nNous restons à votre écoute pour en discuter.\n\nService comptabilité NOVADENT`;
+}
+let selC=null;
+function renderRel(){
+ const tag=c=>c.state==='sent'?'<span class="badge b-ok">Relance validée</span>':c.id===5?'<span class="badge b-warn">Litige SAV</span>':`<span class="badge ${['','b-blue','b-warn','b-red'][level(c)]}">Niveau ${level(c)}</span>`;
+ document.getElementById('relList').innerHTML=CLI.map(c=>`<li class="${selC===c.id?'sel':''}" data-id="${c.id}"><div class="from"><span>${c.name}</span>${tag(c)}</div><div class="sub"><span>${c.fac} · ${c.late} j de retard</span><b>${eur(c.m)}</b></div></li>`).join('');
+ document.querySelectorAll('#relList li').forEach(li=>li.onclick=()=>{selC=+li.dataset.id;renderRel();renderRelDetail()});
+ document.getElementById('cRel').textContent=CLI.filter(c=>c.state!=='sent'&&c.id!==5).length;
+}
+function renderRelDetail(){
+ const c=CLI.find(x=>x.id===selC),box=document.getElementById('relDetail'),d=draft(c);
+ const L=level(c);
+ const head=`<h2>${c.name} · ${c.fac}</h2><div class="facts"><div class="fact"><small>Montant</small><b>${eur(c.m)}</b></div><div class="fact"><small>Retard</small><b>${c.late} jours</b></div><div class="fact"><small>Niveau</small><b>${c.id===5?'Bloqué':L}</b></div><div class="fact"><small>Historique</small><b style="font-size:12.5px">${c.hist}</b></div></div>`;
+ if(!d){box.innerHTML=head+`<div class="alert amber"><b>Relance automatique suspendue.</b> Ce client a un ticket SAV ouvert (colis abîmé). Relancer maintenant abîmerait la relation : l'outil prévient le SAV et la comptabilité pour régler le litige d'abord.</div><p class="muted small">Exemple de lien entre services : les données du SAV évitent une relance maladroite.</p>`;return}
+ box.innerHTML=head+`<h3>Relance préparée automatiquement · ton adapté au niveau ${L}</h3><textarea id="relTxt">${d}</textarea>
+  ${c.state==='sent'?'<div class="alert green"><b>Relance validée.</b> Envoi simulé ; prochaine vérification du paiement dans 7 jours.</div>':`<button id="sendRel">✓ Valider et envoyer (simulation)</button><button class="sec" id="callRel">Préférer un appel</button>`}
+  <p class="muted small">Le texte reste modifiable : rien ne part sans relecture.</p>`;
+ const b=document.getElementById('sendRel');if(b)b.onclick=()=>{c.state='sent';renderRel();renderRelDetail();renderDash()};
+ const k=document.getElementById('callRel');if(k)k.onclick=()=>{k.textContent='Tâche « appeler le client » créée ✓';k.disabled=true};
+}
+
+/* DASHBOARD */
+function renderDash(){
+ const an=INV.filter(f=>f.checks), ko=an.filter(f=>verdict(f)==='ko');
+ const sec=ko.reduce((a,f)=>a+f.ttc,0);
+ const due=CLI.reduce((a,c)=>a+c.m,0);
+ document.getElementById('dashKpis').innerHTML=`
+  <div class="kpi"><small>Factures analysées</small><b>${an.length} / ${INV.length}</b></div>
+  <div class="kpi"><small>Paiements à risque bloqués</small><b style="color:var(--red)">${eur(sec)}</b><small>doublon, erreur de total, changement d'IBAN</small></div>
+  <div class="kpi"><small>Lignes bancaires rapprochées</small><b>${bankDone?BANK.filter(b=>b.match).length:0} / ${BANK.length}</b></div>
+  <div class="kpi"><small>Encours clients en retard</small><b>${eur(due)}</b><small>${CLI.filter(c=>c.state==='sent').length} relance(s) validée(s)</small></div>`;
+ const v=id=>Math.max(0,+document.getElementById(id).value||0);
+ const min=v('hNb')*(v('hMan')-v('hAuto'))+v('hRel')*v('hRelMin');
+ const h=min/60;
+ document.getElementById('gain').textContent=`${h.toLocaleString('fr-FR',{maximumFractionDigits:1})} h / mois`;
+ document.getElementById('gainSub').textContent=`soit environ ${Math.round(h*11)} h par an (11 mois travaillés), du temps rendu à l'analyse plutôt qu'à la saisie`;
+}
+['hNb','hMan','hAuto','hRel','hRelMin'].forEach(id=>document.getElementById(id).oninput=renderDash);
+
+function renderExport(){
+ const rows=[];INV.filter(f=>f.state==='valid').forEach(f=>entries(f).forEach(e=>rows.push({j:'HA',dt:fd(dPlus(f.date)),p:f.num,c:e.c,l:e.l,deb:e.d,cre:e.cr})));
+ document.getElementById('exportTable').innerHTML=rows.length?`<tr><th>Journal</th><th>Date</th><th>Pièce</th><th>Compte</th><th>Libellé</th><th class="n">Débit</th><th class="n">Crédit</th></tr>`+rows.map(r=>`<tr><td>${r.j}</td><td>${r.dt}</td><td>${r.p}</td><td><b>${r.c}</b></td><td>${r.l}</td><td class="n">${r.deb?eur(r.deb):''}</td><td class="n">${r.cre?eur(r.cre):''}</td></tr>`).join(''):'<tr><td class="empty">Aucune écriture validée pour l\'instant. Valide des factures dans l\'onglet « Factures fournisseurs ».</td></tr>';
+ document.getElementById('csvBtn').disabled=!rows.length;
+}
+document.getElementById('csvBtn').onclick=()=>{
+ const rows=[['Journal','Date','Piece','Compte','Libelle','Debit','Credit']];
+ INV.filter(f=>f.state==='valid').forEach(f=>entries(f).forEach(e=>rows.push(['HA',fd(dPlus(f.date)),f.num,e.c,e.l,e.d?e.d.toFixed(2).replace('.',','):'',e.cr?e.cr.toFixed(2).replace('.',','):''])));
+ const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='Export_ecritures_demo.csv';a.click();
+};
+
+/* CENTRALISATION (données fictives) */
+const SRC=[
+ {id:'web',name:'Boutique en ligne',det:'commandes du site',n:412,ca:18640,issue:'31 dates au format américain (MM/JJ) converties'},
+ {id:'mkp',name:'Marketplaces',det:'relevés de ventes',n:268,ca:12380,issue:'Montants TTC convertis en HT, commissions isolées (compte 622)'},
+ {id:'b2b',name:'Pharmacies & distributeurs',det:'factures clients (ERP/CRM)',n:37,ca:21950,issue:'6 noms de clients harmonisés vers le référentiel unique'},
+ {id:'bank',name:'Banque',det:'opérations du mois',n:186,ca:0,issue:'186 opérations importées, libellés normalisés'},
+ {id:'fac',name:'Factures fournisseurs',det:'via Smart Compta',n:8,ca:0,issue:'1 doublon écarté (Emballages Duval F-2611)'},
+ {id:'ndf',name:'Notes de frais',det:'justificatifs photo',n:14,ca:0,issue:'2 justificatifs manquants signalés aux salariés'}
+];
+const GAMME=[['Brosses enfants (NOVA BABY, NOVA KIDS)',17820],['Brosses adultes (NOVA SONIC)',19460],['Jets dentaires',9870],['Têtes et pièces détachées',4310],['NOVA DOG',1510]];
+const OPS=[
+ {d:-1,s:'web',t:'Pharmacie du Centre (CLI-0042)',ty:'Vente',ht:249.00,c:'707'},
+ {d:-1,s:'mkp',t:'Marketplace A',ty:'Vente',ht:1846.50,c:'707'},
+ {d:-2,s:'bank',t:'Transports Rapides Ouest',ty:'Paiement fournisseur',ht:-825.33,c:'401'},
+ {d:-2,s:'b2b',t:'Distrib Santé Ouest (CLI-0017)',ty:'Facture client',ht:4950.00,c:'411'},
+ {d:-3,s:'fac',t:'Logistique Entrepôt Nord',ty:'Facture fournisseur',ht:-3150.00,c:'611'},
+ {d:-3,s:'ndf',t:'Salon pro dentaire · déplacement',ty:'Note de frais',ht:-186.40,c:'6251'},
+ {d:-4,s:'mkp',t:'Marketplace A',ty:'Commission',ht:-221.58,c:'622'},
+ {d:-5,s:'web',t:'Commandes particuliers (lot du jour)',ty:'Vente',ht:612.50,c:'707'},
+ {d:-6,s:'b2b',t:'Parapharma Lyon (CLI-0031)',ty:'Facture client',ht:1950.00,c:'411'},
+ {d:-6,s:'bank',t:'Frais bancaires',ty:'Prélèvement',ht:-24.00,c:'627'}
+];
+let synced=false, hubF='all';
+function renderHubSrcs(state){
+ document.getElementById('hubSrcs').innerHTML=SRC.map((s,i)=>`<div class="srcbox ${state&&state[i]||''}" id="src-${s.id}"><b>${s.name}</b><span>${s.det}${synced||state&&state[i]==='done'?' · '+s.n+' lignes':''}</span></div>`).join('');
+}
+function renderHubResult(){
+ const box=document.getElementById('hubResult');box.style.display=synced?'block':'none';if(!synced)return;
+ const ca=SRC.reduce((a,s)=>a+s.ca,0);
+ document.getElementById('hubKpis').innerHTML=`
+  <div class="kpi"><small>Lignes centralisées</small><b>${SRC.reduce((a,s)=>a+s.n,0)}</b><small>6 sources, 1 base</small></div>
+  <div class="kpi"><small>Chiffre d'affaires HT du mois</small><b>${eur(ca)}</b></div>
+  <div class="kpi"><small>Trésorerie (solde bancaire)</small><b>${eur(48215.37)}</b></div>
+  <div class="kpi"><small>Encours clients / dettes fournisseurs</small><b style="font-size:20px">${eur(8756.40)} / ${eur(32168.48)}</b></div>`;
+ const max=Math.max(...SRC.map(s=>s.ca));
+ document.getElementById('caCanal').innerHTML=SRC.filter(s=>s.ca).map(s=>`<div class="bar"><span class="lbl">${s.name}</span><span class="track"><i style="width:${s.ca/max*100}%"></i></span><span class="v">${eur(s.ca)}</span></div>`).join('')+`<p class="muted small">Pharmacies et distributeurs : ${Math.round(SRC[2].ca/ca*100)} % du CA du mois.</p>`;
+ const mg=Math.max(...GAMME.map(g=>g[1]));
+ document.getElementById('caGamme').innerHTML=GAMME.map(g=>`<div class="bar"><span class="lbl">${g[0]}</span><span class="track"><i style="width:${g[1]/mg*100}%;background:#0f9d76"></i></span><span class="v">${eur(g[1])}</span></div>`).join('');
+ document.getElementById('quality').innerHTML=SRC.map(s=>`<li class="${/manquant|doublon/i.test(s.issue)?'wa':'ok'}"><span class="s">${/manquant|doublon/i.test(s.issue)?'!':'✓'}</span><div><b>${s.name}</b><div class="muted small">${s.issue}</div></div></li>`).join('');
+ const opts=[['all','Toutes'],...SRC.map(s=>[s.id,s.name])];
+ document.getElementById('hubFilters').innerHTML=opts.map(([k,l])=>`<button class="chip ${hubF===k?'on':''}" data-f="${k}">${l}</button>`).join('');
+ document.querySelectorAll('#hubFilters .chip').forEach(b=>b.onclick=()=>{hubF=b.dataset.f;renderHubResult()});
+ const rows=OPS.filter(o=>hubF==='all'||o.s===hubF);
+ document.getElementById('hubTable').innerHTML=`<tr><th>Date</th><th>Source</th><th>Tiers</th><th>Type</th><th class="n">HT</th><th class="n">TVA</th><th class="n">TTC</th><th>Compte</th></tr>`+(rows.length?rows.map(o=>{const tva=o.c==='627'?0:Math.round(o.ht*0.2*100)/100;return `<tr><td>${fd(dPlus(o.d))}</td><td><span class="badge b-blue">${SRC.find(s=>s.id===o.s).name}</span></td><td>${o.t}</td><td>${o.ty}</td><td class="n">${eur(o.ht)}</td><td class="n">${eur(tva)}</td><td class="n">${eur(o.ht+tva)}</td><td><b>${o.c}</b></td></tr>`}).join(''):'<tr><td colspan="8" class="muted">Aucune opération pour cette source dans cet extrait.</td></tr>');
+}
+document.getElementById('syncBtn').onclick=function(){
+ synced=false;renderHubResult();this.disabled=true;
+ const st=SRC.map(()=>''),msg=document.getElementById('syncStatus');
+ ['hubClean','hubBase','hubOut'].forEach(id=>document.getElementById(id).classList.remove('on'));
+ let i=0;const next=()=>{
+  if(i>0)st[i-1]='done';
+  if(i<SRC.length){st[i]='on';renderHubSrcs(st);msg.textContent=`Connexion : ${SRC[i].name}…`;i++;setTimeout(next,450);return}
+  renderHubSrcs(st);document.getElementById('hubClean').classList.add('on');msg.textContent='Nettoyage et harmonisation des données…';
+  setTimeout(()=>{document.getElementById('hubBase').classList.add('on');msg.textContent='Chargement dans la base unique…';
+   setTimeout(()=>{document.getElementById('hubOut').classList.add('on');synced=true;renderHubSrcs(SRC.map(()=>'done'));renderHubResult();
+    msg.textContent='Données à jour · synchronisation automatique chaque nuit';document.getElementById('syncBtn').disabled=false},600)},700)};
+ next();
+};
+document.getElementById('syncReset').onclick=()=>{synced=false;hubF='all';document.getElementById('syncStatus').textContent='';['hubClean','hubBase','hubOut'].forEach(id=>document.getElementById(id).classList.remove('on'));renderHubSrcs();renderHubResult()};
+renderHubSrcs();
+
+/* Onglets */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.t));
+});
+
+renderInbox();renderBank();renderRel();renderExport();renderDash();
+</script>
+</body>
+</html>
