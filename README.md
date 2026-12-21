@@ -1,6 +1,6 @@
 # Smart Compta : automatiser la comptabilité avec validation humaine
 
-**Démo en ligne : https://chaimaaatahiri1-123.github.io/demo-compta-ia/**
+**Démo en ligne : https://chaimaa-tahiri.github.io/demo-compta-ia/**
 
 Un démonstrateur qui montre comment automatiser les tâches répétitives d'un service comptable, sans jamais retirer la décision à l'humain. Il porte sur une marque fictive, NOVADENT.
 
@@ -33,4 +33,4 @@ Une seule page HTML, CSS et JavaScript, sans dépendance ni serveur.
 
 ---
 
-Réalisé par **Chaimaa Tahiri**, étudiante en MSc Management, conseil en transformation digitale et IA (INSEEC Business School) · [LinkedIn](https://www.linkedin.com/in/chaimaa-tahiri) · Autres démos : [service client augmenté par l'IA](https://chaimaaatahiri1-123.github.io/demo-sav-ia/) · [cadrage de cas d'usage IA](https://chaimaaatahiri1-123.github.io/demo-cadrage-ia/) · [chatbot de service client](https://chaimaaatahiri1-123.github.io/demo-chatbot-ia/) · [stratégie GEO](https://chaimaaatahiri1-123.github.io/demo-geo-ia/) · [Pipeline Pilot](https://chaimaaatahiri1-123.github.io/demo-pipeline-ia/) · [Prépa RDV & ROI](https://chaimaaatahiri1-123.github.io/demo-rdv-roi-ia/)
+Réalisé par **Chaimaa Tahiri**, étudiante en MSc Management, conseil en transformation digitale et IA (INSEEC Business School) · [LinkedIn](https://www.linkedin.com/in/chaimaa-tahiri) · Autres démos : [service client augmenté par l'IA](https://chaimaa-tahiri.github.io/demo-sav-ia/) · [cadrage de cas d'usage IA](https://chaimaa-tahiri.github.io/demo-cadrage-ia/) · [chatbot de service client](https://chaimaa-tahiri.github.io/demo-chatbot-ia/) · [stratégie GEO](https://chaimaa-tahiri.github.io/demo-geo-ia/) · [Pipeline Pilot](https://chaimaa-tahiri.github.io/demo-pipeline-ia/) · [Prépa RDV & ROI](https://chaimaa-tahiri.github.io/demo-rdv-roi-ia/)
